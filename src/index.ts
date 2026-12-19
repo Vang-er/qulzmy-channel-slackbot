@@ -11,9 +11,20 @@ const app = new App({
   token,
   signingSecret,
 });
-
-// Listen for members joining channels
-
+const botUserId = (await app.client.auth.test()).user_id;
+app.message(async ({ message, say }) => {
+  if (!("text" in message) || !message.text) return;
+  const mentioned = message.text.includes(`<@${botUserId}>`);
+  const askwhoami = /\bwho am i\??/i.test(
+    message.text.replace(`<@${botUserId}>`, ""),
+  );
+  if (mentioned && askwhoami) {
+    await say({
+      text: `You are the greatest human in the this channel!!`,
+      thread_ts: message.ts,
+    });
+  }
+});
 (app.event("member_joined_channel", async ({ event, client, logger }) => {
   if (event.channel === channelId) {
     logger.info("MEMBER_JOINED_CHANNEL EVENT RECEIVED!");
