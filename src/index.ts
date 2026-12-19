@@ -15,12 +15,21 @@ const botUserId = (await app.client.auth.test()).user_id;
 app.message(async ({ message, say }) => {
   if (!("text" in message) || !message.text) return;
   const mentioned = message.text.includes(`<@${botUserId}>`);
+  const random = /\bchoose random\b/i.test(
+    message.text.replace(`<@${botUserId}>`, ""),
+  );
   const askwhoami = /\bwho am i\??/i.test(
     message.text.replace(`<@${botUserId}>`, ""),
   );
   if (mentioned && askwhoami) {
     await say({
       text: `You are the greatest human in the this channel!!`,
+      thread_ts: message.ts,
+    });
+  } else if (mentioned && random) {
+    const randomnum = Math.floor(Math.random() * 10);
+    await say({
+      text: `${randomnum}`,
       thread_ts: message.ts,
     });
   }
